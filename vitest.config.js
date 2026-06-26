@@ -1,4 +1,3 @@
-
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -10,24 +9,9 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: ['src/**/*.js'],
-      exclude: ['node_modules/', 'test/']
-    }
+      exclude: ['node_modules/', 'test/', 'src/config/**', 'src/middlewares/**', 'src/server.js', 'src/app.js']
+    },
+    include: ['tests/**/*.test.js', 'src/**/*.test.js'], // Incluir os novos testes unitários
+    testTimeout: 10000
   }
 });
-
-import { defineConfig } from 'vitest/config'
-
-export default defineConfig({
-    test: {
-        include: ['tests/**/*.test.js'],
-        environment: 'node',
-        globals: true,
-        coverage : {
-            provider: 'v8',
-            reporter: ['text', 'html'],
-            include: ['tests/**', 'models/**', 'controllers/**', 'middlewares/**', 'routes/**'],
-        },
-        testTimeout: 10000
-    }
-})
-

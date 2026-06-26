@@ -1,10 +1,8 @@
-import Workout from './workoutModel.js';
-import Category from '../categoria/categoryModel.js';
-import User from '../user/userModel.js';
+import * as workoutService from './workoutService.js';
 
 export const showCreateForm = async (req, res) => {
   try {
-    const categories = await Category.findAll();
+    const categories = await workoutService.getAllCategories();
     res.render("pages/create-workout", {
       title: "Criar Treino | FitTrack",
       categories,
@@ -20,34 +18,23 @@ export const showCreateForm = async (req, res) => {
 
 export const createWorkout = async (req, res) => {
   try {
-    const { title, description, video_url, category_id } = req.body;
     const userId = req.session.user.id;
+    const file = req.file;
 
-    const capa = req.file ? req.file.filename : null;
-
-    await Workout.create({
-      title,
-      description,
-      video_url,
-      category_id,
-      capa,
-      created_by: userId,
-    });
+    await workoutService.createWorkout(req.body, userId, file);
 
     req.flash("success", "Treino criado com sucesso!");
     res.redirect("/feed");
   } catch (error) {
     console.error(error);
-    req.flash("error", "Erro ao criar treino.");
+    req.flash("error", error.message);
     res.redirect("/workouts/create");
   }
 };
 
 export const listWorkouts = async (req, res) => {
   try {
-    const workouts = await Workout.findAll({
-      include: [{ model: Category, as: "category" }],
-    });
+    const workouts = await workoutService.listAllWorkouts();
 
     res.render("pages/home", {
       title: "Treinos | FitTrack",
@@ -62,16 +49,27 @@ export const listWorkouts = async (req, res) => {
   }
 };
 
+export const listWorkoutsPage = async (req, res) => {
+  try {
+    const workouts = await workoutService.listAllWorkouts();
+
+    res.render("pages/workout", {
+      title: "Treinos | FitTrack",
+      workouts,
+      messages: req.flash(),
+      user: req.session.user || null,
+    });
+  } catch (error) {
+    console.error(error);
+    req.flash("error", "Erro ao carregar treinos.");
+    res.redirect("/feed");
+  }
+};
+
+
 export const showWorkoutDetails = async (req, res) => {
   try {
-    const workout = await Workout.findByPk(req.params.id, {
-      include: [{ model: Category, as: "category" }],
-    });
-
-    if (!workout) {
-      req.flash("error", "Treino não encontrado.");
-      return res.redirect("/feed");
-    }
+    const workout = await workoutService.getWorkoutById(req.params.id);
 
     res.render("pages/workout-details", {
       title: workout.title,
@@ -81,29 +79,23 @@ export const showWorkoutDetails = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    req.flash("error", "Erro ao carregar detalhes do treino.");
+    req.flash("error", error.message);
     res.redirect("/feed");
   }
 };
 
 export const deleteWorkout = async (req, res) => {
-  try{
-    const {id} = req.params;
+  try {
+    const { id } = req.params;
+    const userId = req.session.user.id;
 
-    const workout = await Workout.findByPk(id);
+    await workoutService.deleteWorkout(id, userId);
 
-    if(!workout){
-      req.flash("error" , "Treino n ao encontrado.");
-      return res.redirect("/feed");
-    }
-    await workout.destroy();
-
-    req.flash("success", "Treino excluido com sucesso.");
+    req.flash("success", "Treino excluído com sucesso.");
     res.redirect("/feed");
-    
-  }catch(error){
-    console.error("erro ao deletar :" , error);
-    req.flash("error", "erro ao excluir o treino.");
+  } catch (error) {
+    console.error("erro ao deletar :", error);
+    req.flash("error", error.message);
     res.redirect("/feed");
   }
 };

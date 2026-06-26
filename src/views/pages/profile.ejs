@@ -1,0 +1,39 @@
+<div class="content-wrapper">
+    <div class="header-action">
+      <h1>Seu Perfil</h1>
+      <a href="/profile/edit" class="btn btn-outline">Editar Perfil</a>
+    </div>
+  
+    <%- include('../partials/alerts') %>
+  
+    <div class="card profile-card">
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <img src="/uploads/profiles/<%= user.profilePicture || 'default-profile.png' %>" alt="Foto de perfil">
+        </div>
+        <div class="profile-info">
+          <h2><%= user.fullName %></h2>
+          <p class="text-muted">@<%= user.username %></p>
+        </div>
+      </div>
+      
+      <div class="profile-body">
+        <h3>Sobre</h3>
+        <p><%= user.bio || 'Adicione uma biografia editando seu perfil.' %></p>
+        
+        <h3>Contato</h3>
+        <p><%= user.email %></p>
+      </div>
+    </div>
+  
+    <div class="dashboard-links mt-4">
+      <a href="/workouts/log" class="card link-card">
+        <h3>Histórico de Treinos</h3>
+        <p>Veja os detalhes de todos os treinos que você já completou.</p>
+      </a>
+      <a href="/progress" class="card link-card">
+        <h3>Meu Progresso</h3>
+        <p>Acompanhe suas estatísticas de treino e frequência semanal.</p>
+      </a>
+    </div>
+</div>

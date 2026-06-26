@@ -1,4 +1,5 @@
-import { DataTypes } from 'sequelize';
+import pkg from 'sequelize';
+const { DataTypes } = pkg;
 import sequelize from '../../config/database.js';
 import User from '../user/userModel.js';
 import Workout from '../workout/workoutModel.js';
@@ -24,6 +25,7 @@ const UserWorkout = sequelize.define("UserWorkout", {
       model: Workout,
       key: "id",
     },
+    onDelete: "CASCADE",
   },
   completed_at: {
     type: DataTypes.DATE,
@@ -31,10 +33,14 @@ const UserWorkout = sequelize.define("UserWorkout", {
   },
 });
 
-UserWorkout.belongsTo(User, { foreignKey: "user_id", as: "user" });
-UserWorkout.belongsTo(Workout, { foreignKey: "workout_id", as: "workout" });
+import { Model } from 'sequelize';
 
-User.hasMany(UserWorkout, { foreignKey: "user_id", as: "userWorkouts" });
-Workout.hasMany(UserWorkout, { foreignKey: "workout_id", as: "workoutUsers" });
+if (User.prototype instanceof Model && Workout.prototype instanceof Model) {
+    UserWorkout.belongsTo(User, { foreignKey: "user_id", as: "user" });
+    UserWorkout.belongsTo(Workout, { foreignKey: "workout_id", as: "workout", onDelete: "CASCADE" });
+
+    User.hasMany(UserWorkout, { foreignKey: "user_id", as: "userWorkouts" });
+    Workout.hasMany(UserWorkout, { foreignKey: "workout_id", as: "workoutUsers", onDelete: "CASCADE" });
+}
 
 export default UserWorkout;

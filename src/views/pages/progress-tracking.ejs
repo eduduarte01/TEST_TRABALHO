@@ -1,0 +1,57 @@
+<div class="content-wrapper">
+    <div class="header-action">
+      <h1>Seu Progresso</h1>
+      <a href="/workouts/log" class="btn btn-outline">Ver Histórico Detalhado</a>
+    </div>
+  
+    <%- include('../partials/alerts') %>
+  
+    <div class="dashboard-grid">
+      <!-- Total de Treinos -->
+      <div class="card stat-card highlight">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-content">
+          <h3>Total de Treinos Concluídos</h3>
+          <p class="stat-number"><%= progress.totalWorkouts %></p>
+        </div>
+      </div>
+  
+      <!-- Frequência Semanal -->
+      <div class="card stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-content">
+          <h3>Treinos nos últimos 7 dias</h3>
+          <p class="stat-number"><%= progress.weeklyFrequency %></p>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card mt-4">
+      <h2>Distribuição por Categoria</h2>
+      <% if (Object.keys(progress.categoryBreakdown).length > 0) { %>
+        <div class="category-stats">
+          <% for (const [category, count] of Object.entries(progress.categoryBreakdown)) { %>
+            <div class="category-stat-item">
+              <span class="cat-name"><%= category %></span>
+              <div class="progress-bar-wrapper">
+                <div class="progress-bar" style="width: <%= (count / progress.totalWorkouts) * 100 %>%"></div>
+              </div>
+              <span class="cat-count"><%= count %> treino(s)</span>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <p class="text-muted">Você ainda não completou nenhum treino para gerar estatísticas de categorias.</p>
+      <% } %>
+    </div>
+  
+    <div class="motivation-banner mt-4">
+      <% if (progress.totalWorkouts === 0) { %>
+        <p>A jornada de mil milhas começa com um único passo. Faça o seu primeiro treino hoje!</p>
+      <% } else if (progress.weeklyFrequency >= 3) { %>
+        <p>Incrível! Sua consistência está ótima esta semana. Continue assim! 🔥</p>
+      <% } else { %>
+        <p>Ótimo trabalho até aqui! Lembre-se que a consistência é a chave para o resultado. 💪</p>
+      <% } %>
+    </div>
+</div>

@@ -25,6 +25,7 @@ router.get("/workouts/create", authMiddleware, workoutController.showCreateForm)
 router.post("/workouts/create", authMiddleware, upload.single('capa'), workoutController.createWorkout);
 
 // Detalhes de um treino específico
+router.get("/workouts", authMiddleware, workoutController.listWorkoutsPage);
 router.get("/workouts/:id", authMiddleware, workoutController.showWorkoutDetails);
 
 router.post("/workouts/:id/delete", authMiddleware, workoutController.deleteWorkout);

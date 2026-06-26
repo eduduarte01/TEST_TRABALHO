@@ -11,6 +11,7 @@ import createError from 'http-errors';
 import indexRouter from './routes/index.js';
 import userRouter from './modules/user/userRoutes.js';
 import workoutRoutes from './modules/workout/workoutRoutes.js';
+import userWorkoutRoutes from './modules/userWorkout/userWorkoutRoutes.js';
 
 const app = express();
 
@@ -47,6 +48,7 @@ app.use((req, res, next) => {
 // Rotas
 app.use("/", indexRouter);
 app.use("/", userRouter);
+app.use("/", userWorkoutRoutes);
 app.use("/", workoutRoutes);
 
 // health check

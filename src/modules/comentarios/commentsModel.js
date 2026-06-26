@@ -1,4 +1,5 @@
-import { DataTypes } from 'sequelize';
+import pkg from 'sequelize';
+const { DataTypes } = pkg;
 import sequelize from '../../config/database.js';
 import User from '../user/userModel.js';
 import Workout from '../workout/workoutModel.js';
@@ -28,13 +29,18 @@ const Comment = sequelize.define("Comment", {
       model: Workout,
       key: "id",
     },
+    onDelete: "CASCADE",
   },
 });
 
-Comment.belongsTo(User, { foreignKey: "user_id", as: "user" });
-Comment.belongsTo(Workout, { foreignKey: "workout_id", as: "workout" });
+import { Model } from 'sequelize';
 
-User.hasMany(Comment, { foreignKey: "user_id", as: "comments" });
-Workout.hasMany(Comment, { foreignKey: "workout_id", as: "comments" });
+if (User.prototype instanceof Model && Workout.prototype instanceof Model) {
+    Comment.belongsTo(User, { foreignKey: "user_id", as: "user" });
+    Comment.belongsTo(Workout, { foreignKey: "workout_id", as: "workout", onDelete: "CASCADE" });
+
+    User.hasMany(Comment, { foreignKey: "user_id", as: "comments" });
+    Workout.hasMany(Comment, { foreignKey: "workout_id", as: "comments", onDelete: "CASCADE" });
+}
 
 export default Comment;

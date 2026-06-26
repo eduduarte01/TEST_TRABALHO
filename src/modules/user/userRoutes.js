@@ -5,6 +5,7 @@ import authMiddleware from '../../middlewares/auth.js';
 import upload from '../../middlewares/multer.js';
 import Workout from '../workout/workoutModel.js';
 import Category from '../categoria/categoryModel.js';
+import User from './userModel.js';
 
 router.get("/register", (req, res) => {
    res.render("pages/register", {
@@ -16,6 +17,7 @@ router.get("/register", (req, res) => {
 router.post("/register", userController.register);
 
 router.get("/login", (req, res) => {
+   if (req.session.user) return res.redirect("/feed");
    res.render("pages/login", {
       title: "Login | FitTrack",
       messages: req.flash()
@@ -61,7 +63,12 @@ router.post("/profile/edit", authMiddleware, upload.single("profilePicture"), us
 router.get("/feed", authMiddleware, async (req, res) => {
   try {
     const user = await userController.getProfile(req.session.user.id);
-    const workouts = await Workout.findAll({ include: [{ model: Category, as: "category" }] });
+    const workouts = await Workout.findAll({
+      include: [
+        { model: Category, as: "category" },
+        { model: User, as: "creator" }
+      ]
+    });
     const categories = await Category.findAll();
     const selectedCategory = req.query.category || null;
     const q = req.query.q || "";

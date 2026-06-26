@@ -1,0 +1,40 @@
+<div class="content-wrapper">
+    <div class="header-action">
+      <h1>Seu Histórico de Treinos</h1>
+      <a href="/workouts" class="btn btn-outline">Explorar mais Treinos</a>
+    </div>
+  
+    <%- include('../partials/alerts') %>
+  
+    <% if (logs && logs.length > 0) { %>
+      <div class="log-grid">
+        <% logs.forEach(log => { %>
+          <div class="card log-card">
+            <div class="log-header">
+              <span class="log-date">
+                <%= new Date(log.completed_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) %>
+              </span>
+              <span class="badge"><%= (log.workout && log.workout.category) ? log.workout.category.name : 'Geral' %></span>
+            </div>
+            
+            <div class="log-body">
+              <h3><%= log.workout ? log.workout.title : '' %></h3>
+            </div>
+  
+            <div class="log-footer">
+              <form action="/workouts/log/<%= log.id %>/delete" method="POST" onsubmit="return confirm('Deseja realmente remover este registro do seu histórico?');">
+                <button type="submit" class="btn btn-danger btn-sm">Remover Registro</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h2>Nenhum treino registrado ainda</h2>
+        <p>Você ainda não concluiu nenhum treino. Que tal começar hoje?</p>
+        <a href="/workouts" class="btn">Ver Treinos Disponíveis</a>
+      </div>
+    <% } %>
+</div>

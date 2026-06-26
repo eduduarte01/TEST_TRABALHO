@@ -1,6 +1,9 @@
 <main class="container">
   <div class="card workout-detail">
-    <p class="meta"><%= workout.category ? workout.category.name : 'Sem categoria' %></p>
+    <p class="meta">
+      <%= workout.category ? workout.category.name : 'Sem categoria' %> &bull; 
+      Criado por: <%= workout.creator ? workout.creator.username : 'Sistema' %>
+    </p>
     <h1 style="margin-bottom: 20px;"><%= workout.title %></h1>
 
     <div class="video-wrapper">
@@ -10,6 +13,27 @@
     <div class="description-block">
       <h3>Descrição do Treino</h3>
       <p><%= workout.description %></p>
+    </div>
+
+    <div class="action-block" style="margin: 30px 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px;">
+      <form action="/workouts/log" method="POST">
+        <input type="hidden" name="workoutId" value="<%= workout.id %>">
+        <button type="submit" class="btn btn-primary" style="font-size: 1.2rem; padding: 15px 30px;">
+          ✅ Marcar como Concluído
+        </button>
+      </form>
+
+      <% if (typeof user !== 'undefined' && user && workout.created_by == user.id) { %>
+        <form 
+          action="/workouts/<%= workout.id %>/delete" 
+          method="POST" 
+          onsubmit="return confirm('Tem certeza que deseja excluir este treino? Esta ação não pode ser desfeita!');"
+        >
+          <button type="submit" class="btn btn-danger" style="padding: 10px 20px; font-size: 0.95rem;">
+            Excluir este Treino
+          </button>
+        </form>
+      <% } %>
     </div>
 
     <a href="/feed" class="btn btn-outline">&larr; Voltar para a lista</a>
